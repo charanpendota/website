@@ -1,8 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-// import client from './lib/client'; // Uncomment if using Apollo
-import { gql } from '@apollo/client';
 import Link from 'next/link';
 import { GoogleGenerativeAI } from "@google/generative-ai"; 
 import { 
@@ -12,12 +10,12 @@ import {
   DollarSign, Clock, AlertTriangle, PlayCircle, 
   FileText, Download, Award, Lock, PenTool, Ticket,
   Building2, Users, Sparkles, Flame, MousePointer2,
-  Menu, Globe, ShieldCheck, Loader2, ArrowUpRight, // ✅ Fixed Import
+  Menu, Globe, ShieldCheck, Loader2, ArrowUpRight,
   Mic, MicOff, Volume2, VolumeX, Send, Bot, MessageCircle, BrainCircuit, Heart, Unlock, ThumbsUp
 } from 'lucide-react';
 
 // --- 🔑 API KEY ---
-const API_KEY = "YOUR_GEMINI_API_KEY_HERE"; 
+const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY; 
 
 // --- CONFIGURATION ---
 const MAIN_MENU = [
@@ -86,9 +84,8 @@ const MayaBot = () => {
     let nextStep = step;
     const t = text.toLowerCase();
 
-    // GEMINI AI INTEGRATION
     try {
-        if (API_KEY && !API_KEY.includes("YOUR")) {
+        if (API_KEY) {
             const genAI = new GoogleGenerativeAI(API_KEY);
             const model = genAI.getGenerativeModel({ model: "gemini-pro" });
             const prompt = `Act as Maya, a Telugu career guide. User said: "${text}". Context: Step ${step}. Previous data: ${JSON.stringify(userProfile)}. Reply in Telugu script only. Keep it short.`;
@@ -99,7 +96,6 @@ const MayaBot = () => {
             throw new Error("No API Key");
         }
     } catch (e) {
-        // Fallback Manual Logic
         setTimeout(() => {
             if (t.includes('bayam') || t.includes('tension')) {
                 response = `అయ్యో ${userProfile.name || 'నేస్తం'}, భయపడకు! నేనున్నాను కదా.`;
@@ -220,15 +216,13 @@ const DriveLockModal = ({ material, onClose }: { material: any, onClose: () => v
 
 // --- MAIN PAGE ---
 export default function HomePage() {
-  // ✅ FIXED: activeTab is now declared here
   const [activeTab, setActiveTab] = useState('jobs'); 
   const [selectedMaterial, setSelectedMaterial] = useState<any>(null);
   
-  // MOCK DATA (Will replace with API later)
-  const posts = [
+  const [posts, setPosts] = useState([
     { id: 1, title: "TCS Walk-in Drive", date: "Today", slug: "tcs" },
     { id: 2, title: "SSC MTS Notification", date: "Yesterday", slug: "ssc" },
-  ];
+  ]);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] font-sans text-slate-900 pb-20">
